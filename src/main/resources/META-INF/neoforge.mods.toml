@@ -13,7 +13,7 @@ Adds SWEM Addendum horses to natural spawn tables.
 [[dependencies.addendumspawner]]
     modId="neoforge"
     type="required"
-    versionRange="[21.1.265,)"
+    versionRange="[21.1.229,)"
     ordering="NONE"
     side="BOTH"
 
