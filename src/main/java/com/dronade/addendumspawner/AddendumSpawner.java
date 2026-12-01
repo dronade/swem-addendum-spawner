@@ -1,7 +1,7 @@
 package com.dronade.addendumspawner;
 
 import com.dronade.addendumspawner.registry.ModBiomeModifiers;
-import com.dronade.addendumspawner.world.FoalSpawnControl;
+import com.dronade.addendumspawner.world.NaturalSpawnControl;
 import com.dronade.addendumspawner.world.ModSpawnPlacements;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -50,7 +50,7 @@ public class AddendumSpawner {
         ModBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         modEventBus.addListener(ModSpawnPlacements::onSpawnPlacementRegister);
         NeoForge.EVENT_BUS.addListener(AddendumSpawner::onPlayerStartTracking);
-        NeoForge.EVENT_BUS.addListener(FoalSpawnControl::onFinalizeSpawn);
+        NeoForge.EVENT_BUS.addListener(NaturalSpawnControl::onFinalizeSpawn);
     }
 
     private static void onPlayerStartTracking(PlayerEvent.StartTracking event) {
@@ -61,6 +61,6 @@ public class AddendumSpawner {
         ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
         if (entityId == null || !SPAWNED_ENTITY_IDS.contains(entityId)) return;
 
-        FoalSpawnControl.onPlayerStartTrackingTarget(target);
+        NaturalSpawnControl.onPlayerStartTrackingTarget(target);
     }
 }
