@@ -24,6 +24,7 @@ public record ConfigurableBreedSpawnBiomeModifier(
         ResourceLocation entityType
 ) implements BiomeModifier {
 
+    // setting up the json fields used by biome modifier
     public static final MapCodec<ConfigurableBreedSpawnBiomeModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     ExtraCodecs.NON_EMPTY_STRING.fieldOf("breed_key").forGetter(ConfigurableBreedSpawnBiomeModifier::breedKey),
@@ -35,6 +36,7 @@ public record ConfigurableBreedSpawnBiomeModifier(
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         if (phase != Phase.ADD) return;
 
+        // skipping disabled breeds & breeds that have no matching entry
         ModConfig.BreedConfig cfg = ModConfig.getBreed(breedKey);
         if (cfg == null || !cfg.isEnabled()) return;
 

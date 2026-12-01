@@ -54,6 +54,7 @@ public class AddendumSpawner {
     }
 
     private static void onPlayerStartTracking(PlayerEvent.StartTracking event) {
+        // age correction only needs to run when a server player discovers the entity.
         if (!(event.getEntity() instanceof ServerPlayer)) return;
 
         Entity target = event.getTarget();
