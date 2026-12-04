@@ -10,6 +10,7 @@ import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class FoalSpawnControl {
+    // when spawnFoals is false, we mark natural foals to make them adults when tracked
     private static final String FORCE_ADULT_TAG = "addendumspawner.force_adult";
 
     private FoalSpawnControl() {}
@@ -17,6 +18,7 @@ public final class FoalSpawnControl {
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         if (ModConfig.spawnFoals()) return;
 
+        // foals are only marked for natural world spawns, not player-created ones (i.e. breeding).
         MobSpawnType spawnType = event.getSpawnType();
         if (spawnType != MobSpawnType.NATURAL && spawnType != MobSpawnType.CHUNK_GENERATION) return;
 
@@ -25,10 +27,11 @@ public final class FoalSpawnControl {
 
         if (!(event.getEntity() instanceof AgeableMob)) return;
 
-        // Mark managed natural spawns; actual age correction is done when a player starts tracking the entity.
         event.getEntity().getPersistentData().putBoolean(FORCE_ADULT_TAG, true);
     }
 
+    // we convert them to adults when a player starts tracking them for reliability,
+    // cause the server may not have loaded the entity yet when it spawns
     public static void onPlayerStartTrackingTarget(Entity entity) {
         if (ModConfig.spawnFoals()) return;
         if (!(entity instanceof AgeableMob ageable)) return;
@@ -37,7 +40,7 @@ public final class FoalSpawnControl {
         if (ageable.isBaby()) {
             ageable.setAge(0);
         }
-
+        // removing the tag so they're the same as any other adult horse & aren't rechecked
         entity.getPersistentData().remove(FORCE_ADULT_TAG);
     }
 }

@@ -18,6 +18,7 @@ public final class ModSpawnPlacements {
     private ModSpawnPlacements() {}
 
 
+    // registering where to place entities
     public static void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {
         for (ResourceLocation id : AddendumSpawner.SPAWNED_ENTITY_IDS) {
             EntityType<?> rawType = ForgeRegistries.ENTITY_TYPES.getValue(id);
@@ -41,6 +42,8 @@ public final class ModSpawnPlacements {
                                                 MobSpawnType spawnType,
                                                 BlockPos pos,
                                                 RandomSource random) {
+        // keep spawns on open, dry ground where animals can safely appear
+        // and not underground or in water as it loves to try to do, horses don't tend to be amphibious or cave dwelling lol
         if (!level.canSeeSky(pos)) return false;
         if (!level.getFluidState(pos).isEmpty()) return false;
         if (!level.getFluidState(pos.below()).isEmpty()) return false;

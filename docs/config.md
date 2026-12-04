@@ -1,10 +1,9 @@
 ## What is a config?
-- A config is a plain-text settings file the mod reads to determine behavior. For example: which breeds can spawn, spawn weights, and herd sizes. These files are usually TOML format and live in your Minecraft `config` folder.
-
+- A config file is where you can change how the mod works. For this mod, you can choose which breeds spawn, which biomes they spawn in, and how large their herds are. The file is plain text, so you can edit it with a text editor.
 
 ## Where to find the config?
-- For most players this will be in your Minecraft instances' `config` folder on the computer you run the game from. The file is named `addendumspawner-common.toml`. Edit this file locally and keep a backup before changing anything.
-If you do not make any changes, the mod will use its default values, where all breeds are enabled, using default weights, default biomes, and foals spawning in herds are disabled.
+- For most players this will be in your Minecraft instances' `config` folder on the computer you run the game from. The file is named `addendumspawner-common.toml`. Please keep a backup before changing anything.
+If you haven’t changed it, the mod uses the default settings: all breeds are enabled, and foals don’t spawn with herds.
 
 **After changing the config**, you **must** restart Minecraft or the server for changes to take effect.
 
@@ -24,15 +23,16 @@ If you do not make any changes, the mod will use its default values, where all b
       - Modded biomes: `modid:your_biome_name` (e.g. `biomesoplenty:coniferous_forest`, `regions_unexplored:barley_fields`).
     - If you're not sure of a biome id, check the mod's documentation or the game logs when entering the biome (some mods print biome ids), or use an in-game datapack/mod that shows biome ids.
 
-## Quick examples (TOML)
-- Disable a breed (example: `arabian`):
-locate the breed's category and set the value to false
+## Examples
+
+To stop Arabians from spawning, find their section and set `enabled` to `false`:
+
 ```
 [breeds.arabian]
 enabled = false
 ```
 
-- Change spawn weight and group size for `mustang`: locate the breed's category and set the numbers in `weight`,`minCount` and `maxCount` to your desired values.
+To change the Mustang's spawn chance and herd size, update its `weight`, `minCount`, and `maxCount` values. This example makes Mustang herds range from two to five horses:
 
 ```
 [breeds.mustang]
@@ -41,29 +41,21 @@ minCount = 2
 maxCount = 5
 ```
 
-- Change a breed to add a modded biome(example: a biome from Biomes O' Plenty): Locate the breed's category and add your biome between the [ ], ensure the id is correct, and surrounded by quotes "". As a note, every biome except for the last one must be comma seperated.
+To let American Quarter Horses spawn in a modded biome, add that biome's ID to `biome_whitelist`. Put each ID in quotes and separate them with commas:
 
 ```
 [breeds.american_quarter_horse]
 biome_whitelist = ["minecraft:plains", "minecraft:savanna", "biomesoplenty:coniferous_forest"]
 ```
 
-## Practical tips
-- **Back up** the config file before editing. Keep a copy named `addendumspawner.toml.bak`.
-- **Test first in a fresh world:** Always try configuration changes in a new or throwaway world before applying them to a world you care about. This avoids accidental world-impacting changes and makes it easier to evaluate spawn balance.
-- **Biome IDs must be namespaced**, e.g. `minecraft:desert`.
-- **If the config breaks**, delete the mod's config file to regenerate defaults, or restore your backup.
-- **Resource packs & textures:** Swem addendum requires coats added via a resource pack, if you leave a breed enabled that you do not have a coat for - it **will** appear black, its the same requirement for setting spawnFoals to true; you must have foals coats added.
+## Helpful notes
+- Keep a backup of the file before editing. If the config stops loading, check the game log for errors or remove the config file to let the mod create it again.
+- Biome IDs need a namespace, such as `minecraft:desert`. For modded biomes, use the ID provided by that biome's mod.
+- If a breed does not spawn where expected, check that it is enabled and that the biome is in its `biome_whitelist`.
+- SWEM Addendum horses need compatible coats in your resource pack. Without them, horses may appear black. Foals need foal coats too if you enable `spawnFoals`.
+- If you're testing spawn changes, try them in a new or test world first.
 
-## Troubleshooting
-- If changes don't apply, check the game log for TOML parse errors.
-- If spawn behavior seems wrong, confirm the breed is `enabled` and that the biome you tested is listed in `biome_whitelist`.
+## Playing on a server
+On a dedicated server, the server's config controls spawning. Changing the file on your own computer will not change the server. Ask the server owner to update it if you do not have access. Restart Minecraft or the server after changing the config.
 
-## Server
-- **Dedicated Servers:** For dedicated servers, edit the `config` folder on the server host; changes made on your client will not affect the server.
-- **Edit workflow for server hosts:**
-  - Download the file from the server, edit locally, then upload it back. Keep a backup named `addendumspawner.toml.bak` before replacing.
-
-- **When changes take effect:** Always restart the dedicated server or the single-player world after editing the file. Running servers may cache spawn tables; a restart ensures the new settings are loaded.
-
-For any issues or questions, please join our Discord (https://discord.gg/Mk9hVzEj7m) and ask for help in the support channel.
+If you still need help, ask in my [Discord support channel](https://discord.gg/Mk9hVzEj7m).

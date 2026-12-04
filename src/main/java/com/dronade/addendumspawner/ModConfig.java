@@ -11,7 +11,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 public class ModConfig {
@@ -69,6 +75,7 @@ public class ModConfig {
     private static final Map<String, BreedConfig> BREEDS = new HashMap<>();
 
     static {
+        // defaults seeding the config; values can then be changed by the player
         Map<String, BreedDefaults> defaultsByBreed = loadDefaults();
 
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -96,23 +103,23 @@ public class ModConfig {
         builder.push(key);
 
         ForgeConfigSpec.BooleanValue enabled = builder
-                .comment("-> Enable/disable natural spawning for this breed.")
+                .comment("✦ Enable/disable natural spawning for this breed.")
                 .define("enabled", defaults.enabled());
 
         ForgeConfigSpec.IntValue weight = builder
-                .comment("-> Spawn weight used when this breed is added to biome spawn tables.")
+                .comment("✦ Spawn weight used when this breed is added to biome spawn tables.")
                 .defineInRange("weight", defaults.weight(), 1, 1000);
 
         ForgeConfigSpec.IntValue minCount = builder
-                .comment("-> Minimum group size for this breed.")
+                .comment("✦ Minimum group size for this breed.")
                 .defineInRange("minCount", defaults.minCount(), 1, 32);
 
         ForgeConfigSpec.IntValue maxCount = builder
-                .comment("-> Maximum group size for this breed.")
+                .comment("✦ Maximum group size for this breed.")
                 .defineInRange("maxCount", defaults.maxCount(), 1, 32);
 
         ForgeConfigSpec.ConfigValue<List<? extends String>> biomes = builder
-                .comment("-> Biome whitelist for this breed. Only these biome ids can spawn this breed.")
+                .comment("✦ Biome whitelist for this breed. Only these biome ids can spawn this breed.")
                 .defineListAllowEmpty("biome_whitelist", defaults.biomes(), validBiomeString);
 
         builder.pop();
@@ -141,10 +148,11 @@ public class ModConfig {
                 int minCount = getRequiredInt(obj, "minCount", breedKey);
                 int maxCount = getRequiredInt(obj, "maxCount", breedKey);
 
-                if (weight < 1 || minCount < 1 || maxCount < 1 || maxCount < minCount) {
+                if (maxCount < minCount) {
                     throw new IllegalStateException("Invalid spawn defaults for breed " + breedKey + " in " + DEFAULTS_RESOURCE);
                 }
 
+                // whitelists are kept by biome ID so only listed areas can produce the breed
                 JsonArray biomeArray = obj.getAsJsonArray("biomes");
                 if (biomeArray == null || biomeArray.isEmpty()) {
                     throw new IllegalStateException("Breed " + breedKey + " must define at least one biome in " + DEFAULTS_RESOURCE);
@@ -162,7 +170,7 @@ public class ModConfig {
                 out.put(breedKey, new BreedDefaults(enabled, weight, minCount, maxCount, List.copyOf(biomes)));
             }
 
-            return Collections.unmodifiableMap(out);
+            return out;
         } catch (IOException e) {
             throw new IllegalStateException("Failed reading defaults resource: " + DEFAULTS_RESOURCE, e);
         }
